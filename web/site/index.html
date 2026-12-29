@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hours</title>
+<meta name="description" content="Clock in, clock out, and send the timesheet.">
+<meta name="theme-color" content="#141a56">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="look.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="app.js">
+</head>
+<body data-view="now" class="booting">
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header class="top" id="top">
+  <strong class="logo">Hours</strong>
+  <nav class="views" aria-label="View">
+    <button id="goNow" aria-pressed="true">Clock</button>
+    <button id="goBook" aria-pressed="false">Timesheet</button>
+  </nav>
+  <div class="right">
+    <button id="syncState" class="sync" data-state="off"><i></i><span>Connecting</span></button>
+    <button id="goAdmin" class="ghost" hidden>Admin</button>
+    <button id="goSettings" class="ghost">Settings</button>
+  </div>
+</header>
+
+<main id="now">
+  <section class="dial" id="dial" aria-label="Selected day">
+    <span class="hour" data-h="12">noon</span><span class="hour" data-h="18">6 pm</span>
+    <span class="hour" data-h="0">midnight</span><span class="hour" data-h="6">6 am</span>
+    <div class="face">
+      <p class="when" id="when"></p>
+      <div id="big"></div><p class="sr" id="bigText"></p>
+      <p class="pay" id="pay"></p>
+      <div class="meta" id="meta"></div>
+    </div>
+  </section>
+  <section class="tally" id="tally" aria-label="This period">
+    <p class="label" id="tallyLabel"></p>
+    <p class="sum" id="tallySum"></p>
+    <p class="sub" id="tallySub"></p>
+    <button id="tallyOpen" class="line">Open timesheet</button>
+  </section>
+  <div id="tip" role="status" hidden></div>
+  <section class="dock" id="dock" aria-label="Timers"></section>
+</main>
+
+<main id="book" hidden>
+  <div class="bookhead">
+    <div class="tabs" id="tabs" role="group" aria-label="Employer"></div>
+    <div class="span">
+      <button id="prev" class="round" aria-label="Earlier period">‹</button>
+      <h1 id="range"></h1>
+      <button id="next" class="round" aria-label="Later period">›</button>
+      <button id="current" class="line">Current</button>
+    </div>
+    <div class="due">
+      <p class="sum" id="due"></p>
+      <p class="sub" id="dueSub"></p>
+    </div>
+    <div class="acts">
+      <button id="sent" class="line"></button>
+      <button id="export" class="solid" popovertarget="exports">Export</button>
+      <div id="exports" popover>
+        <button data-x="png">Image<small>paste it into a message</small></button>
+        <button data-x="xlsx">Excel<small>.xlsx workbook</small></button>
+        <button data-x="csv">CSV<small>plain columns</small></button>
+        <button data-x="print">Print or PDF<small>one page</small></button>
+      </div>
+    </div>
+    <section class="mini" id="mini" aria-label="Timer">
+      <button class="ring" id="ring" title="Open the clock"><svg viewBox="0 0 160 160" aria-hidden="true"></svg>
+        <span class="fig" id="miniFig"></span><b id="miniNote"></b><span class="sr" id="miniText"></span></button>
+      <div class="does"><button class="go" id="miniGo"></button><button class="hold" id="miniHold"></button></div>
+    </section>
+  </div>
+  <div class="rows" id="rows"></div>
+  <form class="addday" id="addDay" hidden><label>Add another day <input type="date" id="addDate" required></label><button class="line">Add</button></form>
+</main>
+
+<dialog id="settings" aria-label="Settings"></dialog>
+<dialog id="admin" aria-label="Admin"></dialog>
+
+<section id="gate" hidden>
+  <form id="gateForm">
+    <strong class="logo">Hours</strong>
+    <div class="doors" id="doors" role="group" aria-label="Account">
+      <button type="button" data-door="in">Sign in</button><button type="button" data-door="up">Create account</button>
+    </div>
+    <h1 id="gateTitle">Sign in to your hours</h1>
+    <p id="gateNote"></p>
+    <div id="gateFields">
+      <label>Email<input type="email" id="email" autocomplete="username" required></label>
+      <label>Password<input type="password" id="password" autocomplete="current-password" required minlength="6"></label>
+      <label id="againRow" hidden>Password again<input type="password" id="again" autocomplete="new-password" required></label>
+    </div>
+    <div id="gateInvite" hidden>
+      <label>Invite code<input id="invite" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+    </div>
+    <p class="err" id="gateErr" role="alert"></p>
+    <button class="solid" id="gateGo">Sign in</button>
+    <button type="button" class="text" id="gateSwap" hidden>Use another account</button>
+  </form>
+</section>
+
+<div id="toast" role="status" hidden><span></span><button></button></div>
+<div id="sheet"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
